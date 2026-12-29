@@ -1638,8 +1638,8 @@ class Phase1WorkflowTests(unittest.TestCase):
                     [
                         "| 来源编号 | 原始文件 | 原始文件创建时间 | 原始文件修改时间 | 转写 Markdown | 外部来源 |",
                         "|---|---|---|---|---|---|",
-                        "| S001 | Draft_六神生意进度会_4月8日.pdf | 2026-04-07 | 2026-04-07 | converted_markdown/source_transcripts/S001.md | 本地 source/ |",
-                        "| S002 | Final_六神品牌生意会_整合版_4月8日.pdf | 2026-04-08 | 2026-04-08 | converted_markdown/source_transcripts/S002.md | 本地 source/ |",
+                        "| S001 | Draft_q3_brand_review_sample.pdf | 2026-04-07 | 2026-04-07 | converted_markdown/source_transcripts/S001.md | 本地 source/ |",
+                        "| S002 | Final_q3_brand_review_sample_整合版.pdf | 2026-04-08 | 2026-04-08 | converted_markdown/source_transcripts/S002.md | 本地 source/ |",
                     ]
                 ),
                 encoding="utf-8",
@@ -1660,7 +1660,7 @@ class Phase1WorkflowTests(unittest.TestCase):
 
             report_text = (converted / "source_version_report.md").read_text(encoding="utf-8")
             self.assertIn("疑似多版本组数：1", report_text)
-            self.assertIn("S002 / Final_六神品牌生意会_整合版_4月8日.pdf", report_text)
+            self.assertIn("S002 / Final_q3_brand_review_sample_整合版.pdf", report_text)
 
     def test_build_source_version_report_rejects_same_name_with_different_scope(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -1673,8 +1673,8 @@ class Phase1WorkflowTests(unittest.TestCase):
                     [
                         "| 来源编号 | 原始文件 | 原始文件创建时间 | 原始文件修改时间 | 转写 Markdown | 外部来源 |",
                         "|---|---|---|---|---|---|",
-                        "| S001 | Draft_六神生意进度会_4月8日.pdf | 2026-04-07 | 2026-04-07 | converted_markdown/source_transcripts/S001.md | 本地 source/ |",
-                        "| S002 | Final_六神品牌生意会_整合版_4月8日.pdf | 2026-04-08 | 2026-04-08 | converted_markdown/source_transcripts/S002.md | 本地 source/ |",
+                        "| S001 | Draft_q3_brand_review_sample.pdf | 2026-04-07 | 2026-04-07 | converted_markdown/source_transcripts/S001.md | 本地 source/ |",
+                        "| S002 | Final_q3_brand_review_sample_整合版.pdf | 2026-04-08 | 2026-04-08 | converted_markdown/source_transcripts/S002.md | 本地 source/ |",
                     ]
                 ),
                 encoding="utf-8",
@@ -1704,8 +1704,8 @@ class Phase1WorkflowTests(unittest.TestCase):
                     [
                         "| 来源编号 | 原始文件 | 原始文件创建时间 | 原始文件修改时间 | 转写 Markdown | 外部来源 |",
                         "|---|---|---|---|---|---|",
-                        "| S001 | 六神品牌生意会_4月8日.pdf | 2026-04-08 | 2026-04-08 | converted_markdown/source_transcripts/S001.md | 本地 source/ |",
-                        "| S002 | 六神产品培训_4月8日.pdf | 2026-04-08 | 2026-04-08 | converted_markdown/source_transcripts/S002.md | 本地 source/ |",
+                        "| S001 | q3_brand_review_sample.pdf | 2026-04-08 | 2026-04-08 | converted_markdown/source_transcripts/S001.md | 本地 source/ |",
+                        "| S002 | category_product_training_sample.pdf | 2026-04-08 | 2026-04-08 | converted_markdown/source_transcripts/S002.md | 本地 source/ |",
                     ]
                 ),
                 encoding="utf-8",
