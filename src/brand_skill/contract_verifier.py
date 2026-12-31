@@ -165,6 +165,41 @@ def _check_skill_package(repo_dir: Path, issues: list[str]) -> None:
         return
 
     text = skill_path.read_text(encoding="utf-8")
+    if "](prompts/" in text:
+        # Modular Skills keep CLI instructions in the linked Wiki guide.
+        header, separator, _ = text.partition("\n---\n")
+        if not (
+            separator
+            and header.startswith("---\n")
+            and re.search(r"^name: brand-business-context-compiler$", header, re.MULTILINE)
+            and re.search(r"^description: \S.*$", header, re.MULTILINE)
+        ):
+            issues.append("Invalid Skill entrypoint metadata: SKILL.md")
+
+        wiki = "prompts/10_compile_agent_neutral_wiki.md"
+        dependencies = {
+            "SKILL.md": (wiki, "prompts/compile_once.md", "prompts/reading.md", "scripts/check_binding.py"),
+            wiki: ("../schemas/agent_neutral_wiki.schema.md", "../scripts/check_native.py"),
+        }
+        for source, targets in dependencies.items():
+            guide = repo_dir / source
+            if not guide.is_file():
+                continue  # The referring entrypoint reports the missing guide.
+            body = text if source == "SKILL.md" else guide.read_text(encoding="utf-8")
+            for target in targets:
+                path = guide.parent / target
+                if f"]({target})" not in body or not path.is_file() or not path.read_text(encoding="utf-8").strip():
+                    issues.append(f"Missing or empty Skill reference in {source}: {target}")
+            if source == wiki:
+                for marker in (
+                    "brand-skill run-phase1", "source_engine_eval_results.md",
+                    "review/brand_review.html", "library_report.html", "check-source-engines",
+                ):
+                    if marker not in body:
+                        issues.append(f"Skill Wiki guide missing CLI reference: {marker}")
+        return
+
+    # Older repositories ship a standalone English entrypoint.
     required_markers = [
         "name: brand-business-context-compiler",
         "description: Use when",

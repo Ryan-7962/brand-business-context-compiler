@@ -5,7 +5,7 @@
 本项目由两部分组成：
 
 - 完整 GitHub 仓库：负责 PDF / PPT / DOCX 转写、页码锚点、版本线索和校验。
-- WorkBuddy / Codex Skill ZIP：告诉 Agent 如何把转写结果编译成 Markdown Wiki。
+- WorkBuddy / Codex Skill ZIP：指导 Agent 完成单次转译，或按明确请求建立原生 Wiki 或预处理 Wiki。
 
 ## Windows：最短安装
 
@@ -89,7 +89,7 @@ macOS：
 
 ## WorkBuddy 测试
 
-从 GitHub Releases 下载 `brand-business-context-compiler-workbuddy.zip`，在 WorkBuddy 的 Skill 管理界面导入。
+验证当前仓库时，在 WorkBuddy 的技能管理界面导入上面构建的 `dist/brand-business-context-compiler-workbuddy.zip`。GitHub Releases 的压缩包对应各自发布时的版本。
 
 推荐先由本仓库 CLI 运行 `prepare-wiki`，再让 WorkBuddy 读取该项目目录。WorkBuddy 中发送：
 

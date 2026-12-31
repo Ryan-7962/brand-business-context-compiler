@@ -11,6 +11,7 @@ from pathlib import Path
 
 from brand_skill.cli import main as cli_main
 from brand_skill.contract_verifier import (
+    _check_skill_package,
     _check_value_benchmark,
     _retrieval_map_issues,
     _source_page_coverage_issues,
@@ -3262,12 +3263,19 @@ class Phase1WorkflowTests(unittest.TestCase):
 
     def test_verify_project_contract_accepts_current_skill_entrypoint(self) -> None:
         repo_dir = Path(__file__).resolve().parents[1]
-        skill_text = (repo_dir / "SKILL.md").read_text(encoding="utf-8")
+        issues = []
+        _check_skill_package(repo_dir, issues)
+        self.assertEqual(issues, [])
 
-        self.assertIn("name: brand-business-context-compiler", skill_text)
-        self.assertIn("brand-skill run-phase1", skill_text)
-        self.assertIn("source_engine_eval_results.md", skill_text)
-        self.assertIn("_private_test_runs/", skill_text)
+    def test_skill_contract_rejects_missing_linked_resources(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            repo_dir = Path(temp_dir)
+            entrypoint = Path(__file__).resolve().parents[1] / "SKILL.md"
+            (repo_dir / "SKILL.md").write_bytes(entrypoint.read_bytes())
+            issues = []
+            _check_skill_package(repo_dir, issues)
+            self.assertTrue(any("prompts/compile_once.md" in issue for issue in issues))
+            self.assertTrue(any("prompts/10_compile_agent_neutral_wiki.md" in issue for issue in issues))
 
     def test_verify_project_contract_fails_without_prompt_schema_package_when_repo_is_known(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -3281,6 +3289,9 @@ class Phase1WorkflowTests(unittest.TestCase):
                 "review/brand_review.html\nlibrary_report.html\n_private_test_runs/\nDo not\n",
                 encoding="utf-8",
             )
+            legacy_issues = []
+            _check_skill_package(repo_dir, legacy_issues)
+            self.assertEqual(legacy_issues, [])
 
             with redirect_stdout(StringIO()) as stdout:
                 with self.assertRaises(SystemExit):

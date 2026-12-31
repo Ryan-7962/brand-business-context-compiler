@@ -29,10 +29,10 @@ Brand Business Context Compiler · WorkBuddy / Codex / Claude Agent Skill
 
 ## 同事如何开始
 
-1. 下载[同事试用版](https://github.com/Ryan-7962/brand-business-context-compiler/releases/tag/v0.2.0-pilot.3)中的 Skill ZIP 与 `START_HERE_ZH.md`。
-2. 按[中文使用说明](docs/work_buddy_handoff_guide.md)安装到 WorkBuddy，准备一份可用于测试的资料。
-3. 发送任务，要求详细整理正文、保留来源并标出真实读取缺口。
-4. 核对结果后，将 MD 用于新的业务任务，继续生成 Brief、问答或竞品分析。
+1. 使用当前仓库版本时，在仓库根目录运行 `python scripts/build_workbuddy_package.py`。构建只用 Python 标准库。
+2. 在 WorkBuddy 的技能管理界面导入 `dist/brand-business-context-compiler-workbuddy.zip`。如已安装同名 Skill，请先备份旧版。使用[历史试用版](https://github.com/Ryan-7962/brand-business-context-compiler/releases/tag/v0.2.0-pilot.3)时，请按该版本的 `START_HERE_ZH.md` 操作。
+3. 发送任务，要求详细整理正文、保留来源并标出真实读取缺口。单次转译默认每份原件生成一份 `compiled/<source-id>.md`，多份资料也不会自动建库。
+4. 核对结果后，将 MD 用于新的业务任务。明确要求持续建库时，再按[推荐使用路径](#推荐使用路径)选择 Wiki 流程。
 
 可按以下方式描述任务，并结合所用版本支持的流程执行。
 
@@ -65,8 +65,8 @@ Brand Business Context Compiler · WorkBuddy / Codex / Claude Agent Skill
 - 先做 Source-to-Markdown 保真转述，再做 Marketing 语义结构化。
 - 第一阶段先生成 AI-readable 营销语义底稿，后续再派生不同场景 brief。
 - 不把所有资料强行套成产品项、SKU 或香型。
-- 资料里没有的信息必须标注 `待补充` / `待确认` / `不适用`。
-- 默认自动转写、索引和入库，不让用户逐份确认；只有文件大纲跑偏、页面/slide 漏读、图片/表格/小字/OCR 识别异常、版本冲突或资料本身缺信息时才进入人工复核。
+- 区分来源明确未提供、局部未读清和版本冲突，写明核查范围。旧值旁注明新决议取代了哪些字段及其出处，保留其他历史事实。
+- 仅在用户要求建库时创建索引和知识页。只把影响使用、经核对仍未解决的问题交给人处理。
 - 报告页只说明本次读了什么、索引大纲是什么、哪些地方没读清楚、需要用什么方式弥补；不要求用户检查所有后台事实表。
 - 内部策略、未确认判断、平台风险、竞品攻击、敏感数据必须在后台质量层明确暴露，但不应默认塞进给用户的确认页。
 - 仓库内置 demo / Skill 发布包不得包含真实测试 PDF 中的品牌名、竞品名、价格、预算、销量、渠道激励和平台数据；真实客户资料只作为本地私有测试材料使用。
@@ -74,7 +74,7 @@ Brand Business Context Compiler · WorkBuddy / Codex / Claude Agent Skill
 
 详见 [docs/test_fixture_privacy_rules.md](docs/test_fixture_privacy_rules.md)。
 
-## 完整流程产物
+## 旧版 run-phase1 完整流程产物
 
 ```text
 outputs/
@@ -107,7 +107,7 @@ GEO / PDP / 拍摄 / 种草 / 销售 / 客服 / 复盘 / 竞品分析等派生�
 
 ## 信息状态
 
-关键字段应标注信息状态：
+以下状态用于旧版流水线的结构化底稿。预处理 Wiki 的标注遵循 [Wiki 契约](schemas/agent_neutral_wiki.schema.md)。
 
 | 状态 | 含义 |
 |---|---|
@@ -122,7 +122,10 @@ GEO / PDP / 拍摄 / 种草 / 销售 / 客服 / 复盘 / 竞品分析等派生�
 
 需要迁移到另一台 Windows / macOS 电脑，或导入 WorkBuddy 时，直接查看 [换电脑安装与测试](docs/cross_platform_test_guide.md)。
 
-需要持续建库时，可使用 Agent-neutral Wiki 的五步流程：
+单次转译见[详细转译说明](prompts/compile_once.md)。需要持续建库时，按[建库与续编指南](prompts/10_compile_agent_neutral_wiki.md)选择路线。
+
+- 只有原件、没有转换报告时，可让 Agent 直接创建 `wiki-native/`，按真实页、原始行或段落定位。可选用 `scripts/check_native.py` 检查索引路径，用 `scripts/check_binding.py` 比较已核对的原件与证据指纹。没有脚本时仍可逐项核对。
+- 已有预处理证据或需要 CLI 校验时，使用下列 `wiki/` 流程。`verify-wiki` 只适用于这条路线。
 
 1. 初始化项目，并将 PDF / PPTX / DOCX / Markdown / TXT 等资料放入 `source/`：
 
@@ -149,7 +152,7 @@ GEO / PDP / 拍摄 / 种草 / 销售 / 客服 / 复盘 / 竞品分析等派生�
    brand-skill verify-wiki <project_dir>
    ```
 
-WorkBuddy 没有 CLI 时，应使用同一 Skill 中的本地读文件能力完成第 3 步，并把每个未读文件或页面如实记录在 `wiki/uncertainties.md`。实际 WorkBuddy 导入和调用的待办证据见 [docs/workbuddy_validation_checklist.md](docs/workbuddy_validation_checklist.md)。
+已有完整预处理批次、WorkBuddy 没有 CLI 时，可用宿主的文件读取能力完成第 3 步，把未读范围记录在 `wiki/uncertainties.md`，并说明哪些校验尚未运行。实际 WorkBuddy 导入和调用的待办证据见 [docs/workbuddy_validation_checklist.md](docs/workbuddy_validation_checklist.md)。
 
 ## Legacy Compatibility
 

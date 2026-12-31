@@ -1,27 +1,43 @@
-# Prompt｜Compile an Agent-Neutral Wiki
+# 显式 Wiki 编译与维护
 
-You are the active semantic compiler. Build the `wiki/` directory for this project from the prepared evidence. Your output must follow `schemas/agent_neutral_wiki.schema.md` exactly.
+先核用户要的交付、现有库与证据。只要求长期可维护的库时，用能保留来源的可用路线。用户指定必须通过某个工具或兼容已有库时，无法满足就交分离的候选与缺口，不把切换路线算作原验收通过。
 
-## Read Before Writing
+## 选择入口
 
-Read all of the following before you classify or summarize anything:
+| 实际输入 | 怎么做 |
+|---|---|
+| 可核对的预处理批次，含真实报告、转写和配套证据 | 走下方“预处理 Wiki”。即使没有 CLI 也可读写该结构，明说未运行哪些校验。 |
+| 没有报告，只有原件或已核过的一次转译 | 走“原生 Wiki”。有可用的项目 CLI 且适合目标时也可按末节先准备证据。 |
+| 报告残缺、冲突或过期 | 隔离受影响映射，保留旧证据。能从原件重核时可另建原生 Wiki，明确与预处理库分开。只有片段时交部分稿，列出缺件与恢复途径。 |
 
-1. `converted_markdown/conversion_report.md`
-2. Every file in `converted_markdown/source_transcripts/`, completely
-3. Every matching file in `converted_markdown/source_facts/`
-4. `converted_markdown/source_quality_report.md`
-5. `converted_markdown/source_version_report.md`
+## 共同编译方法
 
-Treat the complete transcript as the primary reading evidence. Source facts help navigation and traceability, but do not replace complete reading. Treat quality-report review rows as Agent inspection candidates: inspect their transcript text and available page/slide screenshot first, then escalate only what remains unread or uncertain. Use the version report to expose conflicts or version clues.
+按入口的证据要求分批读全，每份先核对内容再判用途，先保存每批有定位的详细记录。每源一页，正文按原材料组织，不能只写卡片摘要。文件概述说明用途、受众与版本依据。大纲列出真实主题及位置。核心观点、关键事实和业务关系展开到可直接复用的明细，保留表格、范围、阶段、依据、条件与例外。来源段保留原件、证据路径、实际覆盖及可得的文件时间与出处。跨源关系标 `[AI归纳]`，指向各自知识页，原始陈述各归本页。索引最后写。
 
-## Compilation Rules
+`uncertainties.md` 只列仍未解决的读取或边界问题、实质版本冲突、影响理解的缺件及所需动作。写出来源、位置、影响、下一步。已核清的质量候选不留工单。一般缺项留在知识页。无异常时标题为“异常与不确定项”，正文仅写“未发现需要人工处理的读取异常。”
 
-1. Infer each document's real structure, purpose, audience, and business role from its full context. Do not apply a fixed taxonomy or classify from filenames or keywords alone.
-2. Write one complete `wiki/documents/<source-id>.md` page for every unique Source ID in the conversion report. When the default PDF/PPT converter emits one row per page, merge rows that share the same Source ID, original file, and transcript.
-3. Include all required headings on every page. A section with no evidence must say `[资料未提供]` rather than silently inventing content or leaving a placeholder.
-4. Mark direct source-backed statements only with a page or slide anchor that actually exists in the matching transcript, such as `[来源: S001#page=1]` or `[来源: S001#slide=1]`.
-5. Mark cross-source organization, synthesis, or interpretation as `[AI归纳]`. Do not make synthesis look like a direct source claim.
-6. Write `wiki/00_index.md` last, with one row per source and a factual source-backed summary, knowledge-page path, transcript path, version clue, and a practical cue for when another agent should read the page.
-7. Write `wiki/uncertainties.md` from real evidence only. A row in the quality report is not automatically a human exception. Inspect the matching transcript and screenshot when available; list an item only when user action is required to make this source-to-Wiki compilation reliable: an unread or missing page, unresolved extraction uncertainty, a material version conflict, or missing source information that blocks faithful interpretation of this document. Information that the source explicitly says is not provided, such as a downstream campaign budget or execution owner, belongs in the document knowledge page as `[资料未提供]` when it does not block faithful Wiki compilation; do not escalate it to the batch uncertainty file. Do not add generic disclaimers about hypothetical PDF/PPT layout, OCR, screenshots, or brand confirmation when the supplied source was read completely and no concrete issue exists. For a multi-page MarkItDown source with fewer transcript anchors than physical pages, explicitly record its Source ID and `MarkItDown 未保留稳定页码/页边界`; do not claim page-level traceability for unanchored pages. When there are no exceptions, write `未发现需要人工处理的读取异常。`.
+## 预处理 Wiki
 
-Do not claim that the resulting Wiki is semantically accurate merely because it passes `verify-wiki`; that command checks file coverage, required structure, source anchors, and unresolved placeholders only.
+严格遵守 [既有契约](../schemas/agent_neutral_wiki.schema.md)。对照 `source/` 清单与 `converted_markdown/conversion_report.md`，以报告为映射依据。只有编号、原件路径、版本和转写路径一致的分页行才合并。同号不同源、不同转写或版本混杂时，不能在 `wiki/documents/<source-id>.md` 下相互覆盖、拼页或自改工具编号。先分离真实批次或重新准备，不能消歧则隔离并报告。缺项、额外文件和旧转写先对账，目录顺序不能决定映射。
+
+完整读 `converted_markdown/source_transcripts/` 中本批每份转写，查看对应 `source_facts/` 作导航。核 `source_quality_report.md` 和 `source_version_report.md`，对候选页回查原文与可用截图。核实所有依赖与页段，报告、事实行、旧知识页都不能替代完整阅读。没有真实锚点的孤立转写不能充作分页证据。默认分页逐项对报告、转写真实锚点和知识页，含封面与分隔。只引本页所属转写的真实标记。聚合转写在页内注明整份定位，MarkItDown 的多页边界限制另按契约写进异常页。
+
+保留七列批次索引、每 ID 一页、原有七个非空章节、异常页及真实转写路径。核缺失时遵守主入口的证据范围。未读内容写局部未读及影响，不用缺项标签补齐空壳。缺必要证据时不能宣称符合契约。跨版本替代提示写在索引版本线索和业务关系，标 `[AI归纳]`，导航到对应知识页及其位置，不把别源锚点贴进本源页。原生库不得混入此目录。
+
+## 原生 Wiki
+
+默认另建 `wiki-native/`，在首页明示“原生 Wiki，按原件定位，未走预处理验证”。不仿造转换报告、转写文件、工具锚点或验证结果。
+
+- `documents/N001.md` 等以稳定本地号命名。每页用文件概述、内容大纲、核心观点、关键事实、业务关系、不确定项、来源七节。原件定位遵循主入口。仅有转写时按实际转写段落引用并说明原件核验限制。
+- `00_index.md` 每个来源版本一行，列本地号、原文件名、内容概述、知识页、原件或实际证据路径、版本线索、何时阅读。两列路径用相对于索引的本地 Markdown 链接，如 `[N001](documents/N001.md)`、`[原件](../source/a.pdf)`。不同原件即使同名也各有入口。若存在外部编号，另存其批次与路径映射，不冒充本地号。
+- 保留 `uncertainties.md`。逐行从索引位置解析两列链接，核文件存在、扩展名、ID、原件路径和正文归属，从知识页的实际位置回到原件。反查漏源与孤页。可选运行 `python3 <skill>/scripts/check_native.py wiki-native` 做 [索引路径检查](../scripts/check_native.py)，仅查本地标准表的两列路径与知识页映射，不替代原件盘点或内容核对。无脚本照常逐行核对。不要对原生库调用 `verify-wiki`。
+
+## 续编与验收
+
+接续前核旧索引、来源身份、人工批注与版本。未变且证据可靠的沿用。原生库新版本取未占用的新号，保留旧版和相互指向。预处理库沿用真实批次映射，编号复用则跨批隔离。删源、冲突或失效保留历史状态，不再标作当前结论。无明确替代依据就并列差异。新证据解决冲突时在候选页注明替代范围与依据，同步移出活跃异常队列，保留历史版本与未解项。新索引在全部可用页与链接回读后再交付。已有库更新先在独立候选中做，禁止把部分批次接到正式入口。
+
+## 仅在本地已有相应 CLI 时
+
+确认实际命令、写入范围和环境，PATH 或项目虚拟环境皆可。新项目可用 `brand-skill init <project_dir>`。在获准的 `source/` 下备齐原件副本，再用 `brand-skill prepare-wiki <project_dir>`。预处理 Wiki 编译后依次运行 `brand-skill build-wiki-report <project_dir>` 与 `brand-skill verify-wiki <project_dir>`，检查返回与本批输出。任一步失败或不可用，报告具体阶段与未验证项。只有实际通过才能称通过该工具的结构验证，仍需独立核业务含义。
+
+旧工程可继续 `brand-skill run-phase1`，保护其 `source_engine_eval_results.md`、`review/brand_review.html` 与 `library_report.html`。转换可用原默认 `convert-source <project_dir> --engine pymupdf4llm` 或已有可选 `--engine markitdown`。需要对比时才用 `check-source-engines`、`plan-source-engine-eval` 和 `scaffold-source-engine-eval-results` 做获准的本地小样。私样留在获准的私有区，不进入可分享材料。
